@@ -1,0 +1,521 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>CMPS 260: Module 5 Programming Assignment</title>
+<style>* { font-family: monospace; }</style>
+<script>
+
+// NOTE: You must implement the data structures using the no prototype approach.
+//       This is what the book uses, so you can copy it.
+//       See also: https://it.pointpark.edu/tutorials/no-prototype-vs-prototype/
+
+// NOTE: Please review the following links regularly:
+//       https://it.pointpark.edu/tutorials/arrays-vs-objects/
+//       https://it.pointpark.edu/tutorials/no-prototype-vs-prototype/
+//       https://it.pointpark.edu/tutorials/implementation-vs-interface/
+
+
+
+//------------------------------------//
+// The binary and binary search trees //
+//------------------------------------//
+console.log("The binary and binary search trees");
+
+function BinarySearchTree() {
+  function Node(key) {
+    this.key = key;
+    this.left = null;
+    this.right = null
+  }
+
+  // the root node
+  var root = null;
+
+  // helper functions
+  function insertNode(node, newNode) {
+    if (newNode.key < node.key) {
+      // go to left
+      if (node.left === null) {
+        // no left node yet so assign
+        node.left = newNode;
+      }
+      else {
+        // move down tree and repeat
+        insertNode(node.left, newNode);
+      }
+    }
+    else {
+      // go to right
+      if (node.right === null) {
+        // no right node yet so assign
+        node.right = newNode;
+      }
+      else {
+        // move down tree and repeat
+        insertNode(node.right, newNode);
+      }
+    }
+  }
+
+  this.insert = function(key) {
+    // insert new key in the tree
+    var newNode = new Node(key);
+    if (root === null) {
+      // no nodes yet
+      root = newNode;
+    }
+    else {
+      // find insert location through insertNode
+      insertNode(root, newNode);
+    }
+  };
+
+  this.search = function(key) {
+    // search for key and return true if found, false otherwise
+    return searchNode(root, key);
+  };
+
+  function searchNode(node, key) {
+    if (node == null) {
+      return false;
+    }
+    if (key < node.key) {
+      return searchNode(node.left, key);
+    }else if (key > node.key) {      
+      return searchNode(node.right, key);
+    } else {
+      return true;
+    }
+  }
+
+  this.inOrderTraverse = function(callback) {
+    // visit all nodes of the tree using in-order traversal
+    // call callback with each key encountered
+    inOrderTraverseNode(root, callback);
+  };
+
+  function inOrderTraverseNode(node, callback) {
+    if (node != null) {
+      inOrderTraverseNode(node.left, callback);
+      callback(node.key);
+      inOrderTraverseNode(node.right, callback);
+    }
+  }
+
+  this.preOrderTraverse = function(callback) {
+    // visit all nodes of the tree using pre-order traversal
+    // call callback with each key encountered
+    preOrderTraverseNode(root, callback);
+  };
+
+  function preOrderTraverseNode(node, callback) {
+    if (node != null) {
+      callback(node.key);
+      preOrderTraverseNode(node.left, callback);
+      preOrderTraverseNode(node.right, callback);
+    }
+  }
+
+  this.postOrderTraverse = function(callback) {
+    // visit all nodes of the tree using post-order traversal
+    // call callback with each key encountered
+    postOrderTraverseNode(root, callback);
+  };
+
+  function postOrderTraverseNode(node, callback) {
+    if (node != null) {
+      postOrderTraverseNode(node.left, callback);
+      postOrderTraverseNode(node.right, callback);
+      callback(node.key);
+    }
+  }
+
+  this.min = function() {
+    // return the minimum key in the tree
+    return minNode(root);
+  };
+
+  function minNode(node) {
+    let current = node;
+    while (current != null && current.left != null) {
+      current = current.left;
+    }
+    return current;
+  }
+
+  this.max = function() {
+    // return the maximum key in the tree
+      return maxNode(root);
+  };
+
+  function maxNode(node) {
+    let current = node;
+    while (current != null && current.right != null) {
+      current = current.right;
+    }
+    return current;
+  }
+
+  this.remove = function(key) {
+    // removes the key from the tree
+    root = removeNode(root, key);
+  };
+
+  function removeNode(node, key){
+    if (node == null) {
+      return null;
+    }
+
+    if (key < node.key) {
+      node.left = removeNode(node.left, key);
+      return node;
+    } else if (key > node.key) {
+      node.right = removeNode(node.right, key);
+      return node;
+    } 
+    else {
+      if (node.left == null && node.right == null) {
+        node = null;
+        return node;
+      }
+      if (node.left == null) {
+        node = node.right;
+        return node;
+      } else if (node.right == null) {
+        node = node.left;
+        return node;
+      }
+      var aux = minNode(node.right);
+      node.key = aux.key;
+      node.right = removeNode(node.right, aux.key);
+      return node;
+    }
+  }
+
+
+  this.print = function() {
+    function print(node) {
+      // check if not is not null
+      if (node !== null) {
+        // text for left child
+        var leftChild = node.left !== null ? node.left.key : "None";
+        // text for right child
+        var rightChild = node.right !== null ? node.right.key : "None";
+        // print output
+        console.log(leftChild + " <-- " + node.key + " --> " + rightChild);
+        // traverse left
+        print(node.left);
+        // traverse right
+        print(node.right);
+      }
+    }
+    console.log("===tree===");
+    print(root);
+    console.log("==========");
+  };
+}
+
+// 1. Complete the construction of the tree below based on the example from
+//    the book.
+
+var tree = new BinarySearchTree();
+tree.insert(11);
+tree.insert(7);
+tree.insert(15);
+tree.insert(5);
+tree.insert(3);
+tree.insert(9);
+tree.insert(8);
+tree.insert(10);
+tree.insert(13);
+tree.insert(12);
+tree.insert(14);
+tree.insert(20);
+tree.insert(18);
+tree.insert(25);
+tree.insert(6);
+
+tree.print();
+
+
+
+//----------------//
+// Tree traversal //
+//----------------//
+console.log("Tree traversal");
+
+function printNode(value) {
+  console.log(value);
+}
+
+// 1. Implement in-order traversal. Test your implementation with the
+//    printNode() function given above.
+//    NOTE: in-order means all keys are visited in sorted order.
+console.log("---IN ORDER---");
+tree.inOrderTraverse(printNode);
+
+// 2. Implement pre-order traversal. Test your implementation with the
+//    printNode() function given above.
+//    NOTE: pre-order means a node is visited prior to its descendants.
+console.log("---PRE ORDER---");
+tree.preOrderTraverse(printNode);
+
+// 3. Implement post-order traversal. Test your implementation with the
+//    printNode() function given above.
+//    NOTE: pre-order means a node is visited after its descendants.
+console.log("---POST ORDER---");
+tree.postOrderTraverse(printNode);
+
+
+//--------------------------------//
+// Searching for values in a tree //
+//--------------------------------//
+console.log("Searching for values in a tree");
+
+// 1. Implement the min method above and show that it works.
+console.log("Min key is: ", tree.min());
+
+// 2. Implement the max method above and show that it works.
+console.log("Max key is: ", tree.max());
+
+// 3. Implement the search method above and show that it works.
+console.log("searching for key 8: ", tree.search(8));
+console.log("searching for key 67: ", tree.search(67));
+
+
+//--------------------------//
+// Creating the Graph class //
+//--------------------------//
+console.log("Creating the Graph class");
+
+// 1. Implement the Graph class.
+
+function Graph(isDirected = false) {
+  var vertices = [];
+  var adjList = {};
+  this.isDirected = isDirected;
+
+
+  this.addVertex = function(v) {
+    if (!vertices.includes(v)){
+      vertices.push(v);
+      adjList[v] = [];
+    }
+  };
+
+  this.addEdge = function(v, w) {
+    if (!adjList[v]) {
+      addVertex(v);
+    }
+    if (!adjList[w]) {
+      addVertex(w);
+    }
+    adjList[v].push(w);
+    if (!this.isDirected) {
+      adjList[w].push(v);
+    }
+  };
+
+  this.getVertices = function() {
+    return vertices;
+  };
+
+  this.getAdjList = function() {
+    return adjList;
+  };
+
+  this.toString = function() {
+    var s = '';
+    for (var i = 0; i < vertices.length; i++) {
+      s += `${vertices[i]} -> `
+      const neighbors = adjList[vertices[i]];
+      for ( var j = 0; j < neighbors.length; j++) {
+        s += `${neighbors[j]}`;
+      }
+    s += `\n`;
+    }
+  return s;
+  };
+ 
+}
+// 2. Test the Graph class with the example from the book.
+
+const graph = new Graph();
+const myVertices = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I'];
+
+for (var i = 0; i < myVertices.length; i++ ) {
+  graph.addVertex(myVertices[i]);
+}
+
+graph.addEdge('A', 'B');
+graph.addEdge('A', 'C');
+graph.addEdge('A', 'D');
+graph.addEdge('C', 'D');
+graph.addEdge('C', 'G');
+graph.addEdge('D', 'G');
+graph.addEdge('D', 'H');
+graph.addEdge('B', 'E');
+graph.addEdge('B', 'F');
+graph.addEdge('E', 'I');
+
+//console.log("vertices: ", graph.getVertices()); // test
+console.log(graph.toString());
+
+
+//------------------//
+// Graph traversals //
+//------------------//
+console.log("Graph traversals");
+
+const Colors = {
+  WHITE: 0,
+  GREY: 1,
+  BLACK: 2,
+};
+
+const initializeColor = vertices => {
+  const color = {};
+  for (var i = 0; i <vertices.length; i++) {
+    color[vertices[i]] = Colors.WHITE;
+  }
+  return color;
+};
+
+// 1. Implement breadth-first search in the Graph class above.
+
+const breadthFirstSearch = function(graph, startVertex, callback) {
+  const vertices = graph.getVertices();
+  const adjList = graph.getAdjList();
+  const color = initializeColor(vertices);
+  const queue = [];
+
+  queue.push(startVertex);
+
+  while (queue.length > 0) {
+    const u = queue.shift();
+    const neighbors = adjList[u];
+    color[u] = Colors.GREY;
+
+    for (var i = 0; i < neighbors.length; i++) {
+      const w = neighbors[i];
+      if (color[w] === Colors.WHITE) {
+        color[w] = Colors.GREY;
+        queue.push(w);
+      }
+    }
+    color[u] = Colors.BLACK;
+    if (callback) {
+      callback(u);
+    }
+  }
+};
+
+console.log("----- BFS SEARCH FROM A ----")
+const printVertex = (value) => console.log('Visited vertex: ' + value);
+breadthFirstSearch(graph, 'A', printVertex);
+
+
+// 2. Implement depth-first search in the Graph class above.
+
+const depthFirstSearch = function(graph, callback) {
+  const vertices = graph.getVertices();
+  const adjList = graph.getAdjList();
+  const color = initializeColor(vertices);
+
+  for (var i = 0; i < vertices.length; i++) {
+    if(color[vertices[i]] === Colors.WHITE) {
+      depthFirstSearchVisit(vertices[i], color, adjList, callback);
+    }
+  }
+};
+
+const depthFirstSearchVisit = function (u, color, adjList,callback) {
+  color[u] = Colors.GREY;
+  if (callback) {
+    callback(u);
+  }
+  const neighbors = adjList[u];
+  for (var i = 0; i < neighbors.length; i++) {
+    const w = neighbors[i];
+    if (color[w] === Colors.WHITE) {
+      depthFirstSearchVisit(w, color, adjList, callback);
+    }
+  }  
+  color[u] = Colors.BLACK;
+};
+
+console.log("----- DFS SEARCH FROM A ----")
+depthFirstSearch(graph, printVertex);
+
+//--------------------------//
+// Shortest path algorithms //
+//--------------------------//
+console.log("Shortest path algorithms");
+
+// 1. Implement Dijkstra's algorithm.
+//    NOTE: Replace INF (used in the book) with Infinity.
+
+const minDistance = (dist, visited) => {
+  var min = Infinity;
+  var minIndex = -1;
+  for (var v = 0; v < dist.length; v++) {
+    if (visited[v] === false && dist[v] <= min) {
+      min = dist[v];
+      minIndex = v;
+    }
+  }
+  return minIndex;
+};
+
+const dijkstra = (graph, src) => {
+  const dist = [];
+  const visited = [];
+  const { length } = graph;
+
+  for (var i = 0; i < length; i++) {
+    dist[i] = Infinity;
+    visited[i] = false;
+  }
+
+  dist[src] = 0;
+
+  for (var i = 0; i < length - 1; i++) {
+    const u = minDistance(dist, visited);
+    visited[u] = true;
+
+    for (var v = 0; v < length; v++) {
+      if (!visited[v] &&
+        graph[u][v] !== 0 &&
+        dist[u] !== Infinity &&
+        dist[u] + graph[u][v] < dist[v]) {
+        dist[v] = dist[u] + graph[u][v];
+      }
+    }
+  }
+  return dist;
+};
+
+
+
+// 2. Test your implementation of Dijkstra's algorithm.
+console.log("----- Shortest Path test ----")
+
+var graphMatrix = [[0, 2, 4, 0, 0, 0],
+[0, 0, 1, 4, 2, 0],
+[0, 0, 0, 0, 3, 0],
+[0, 0, 0, 0, 0, 2],
+[0, 0, 0, 3, 0, 2],
+[0, 0, 0, 0, 0, 0]];
+
+var distance = dijkstra(graphMatrix, 0);
+for (var i = 0; i < distance.length; i++) {
+  console.log("shotest distance from node 0 to node " + [i] + " is " + distance[i]);
+}
+
+</script>
+</head>
+<body>
+  See console!
+</body>
+</html>
